@@ -10,13 +10,13 @@ apiServer:
     - name: advertise-address
       value: "192.168.178.100"
     - name: service-account-issuer
-      value: "https://stc7d1e634be3cb8b29f8d.blob.core.windows.net/oidc"
+      value: "${OIDC_ISSUER_URL}"
     - name: service-account-signing-key-file
       value: "/etc/kubernetes/pki/sa.key"
     - name: service-account-key-file
       value: "/etc/kubernetes/pki/sa.pub"
     - name: service-account-jwks-uri
-      value: "https://stc7d1e634be3cb8b29f8d.blob.core.windows.net/oidc/openid/v1/jwks"
+      value: "${OIDC_JWKS_URI}/oidc/openid/v1/jwks"
 controllerManager:
   extraArgs:
     - name: service-account-private-key-file
