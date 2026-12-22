@@ -3,3 +3,4 @@ shared/join.sh
 vagrant/*.yaml
 *.box
 *.vdi
+sa.*
