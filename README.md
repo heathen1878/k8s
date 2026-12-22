@@ -1,5 +1,45 @@
 # Kubernetes
 
+## Overview
+
+## Usage
+
+To create the Kubernetes Cluster run...
+
+Generate a service account key for Azure AD Workload Identity - see v1.1.0
+
+```shell
+# Generate a private key
+openssl genrsa -out sa.key 2048
+
+# Generate a public key from the private key
+openssl rsa -in sa.key -pubout -out sa.pub
+
+# Generate a JWKS document
+azwi jwks --public-keys sa.pub --output-file ./configuration/jwks.json
+
+az storage blob upload \
+  --container-name "${AZURE_STORAGE_CONTAINER}" \
+  --file jwks.json \
+  --name openid/v1/jwks
+```
+
+```shell
+make build
+```
+
+If you already have a cluster built and shut it down to power down your lab for instance...run 
+
+```shell
+
+```
+
+Turning off your cluster gracefully...
+
+```shell
+
+```
+
 ## Versions
 
 ### v1.0.0
