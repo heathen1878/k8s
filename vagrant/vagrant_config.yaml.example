@@ -15,3 +15,5 @@ azure:
   external_secrets:
     client_id: "your-managed-identity-client-guid"
     vault_name: "your-vault-name"
+tls_certificates:
+  - wildcard-example-com

@@ -61,6 +61,8 @@ Vagrant.configure("2") do |config|
                         "AZURE_CLIENT_ID" => config_data.dig('azure', 'external_secrets', 'client_id').to_s,
                         "AZURE_VAULT_NAME" => config_data.dig('azure', 'external_secrets', 'vault_name').to_s
                     )
+                node.vm.provision "gateway-tls", type: "shell", run: "never",
+                    path: "scripts/gateway-tls.sh", args: Array(config_data['tls_certificates'])
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {
                     "STATIC_IP" => ip

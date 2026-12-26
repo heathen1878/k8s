@@ -59,6 +59,24 @@ Ready and migrate any consumers before removing the unused bootstrap resources.
 kubectl -n ingress delete secretstore/azure-key-vault rolebinding/external-secrets-token role/external-secrets-token serviceaccount/azure-key-vault --ignore-not-found
 ```
 
+### Sync Gateway certificates
+
+Set the top-level `tls_certificates` list in your local Vagrant YAML to the
+Key Vault certificate names, as shown in the example. Then run
+
+```shell
+make gateway-tls
+kubectl -n ingress get externalsecrets
+```
+
+Each name identifies an ExternalSecret and its matching TLS Secret in
+`ingress`. The operator reads the latest backing secret hourly and extracts
+the chain and key from a base64 PFX or a PEM bundle with a PKCS#8 key.
+The target waits for sync without printing secret values. It does not change
+listeners. Removing a name from YAML leaves existing resources in place.
+
+### Restarting the lab
+
 If you already have a cluster built and shut it down to power down your lab for instance...run 
 
 ```shell
