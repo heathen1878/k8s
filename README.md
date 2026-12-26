@@ -12,11 +12,43 @@ make help
 
 To create the Kubernetes Cluster run...
 
-Generate a service account key for Azure AD Workload Identity - see v1.1.0
+Generate a service account key for Azure AD Workload Identity - see v1.1.0.
+Copy
+`vagrant/vagrant_config.yaml.example` to `vagrant/vagrant_config.yaml` if you
+don't already have one. Set the node addresses, OIDC issuer and
+`azure.tenant_id` before building. The local YAML is ignored by Git.
 
 ```shell
 make build
 ```
+
+### External Secrets and Azure Key Vault
+
+After building, set `azure.external_secrets.client_id` to the managed
+identity's application (client) ID and `azure.external_secrets.vault_name`
+to the vault name alone (Azure public cloud). Keep credentials, certificate
+contents and private keys out of both YAML files. The local file can be
+visible to Vagrant guests and the identifiers will be visible in Kubernetes.
+
+Configure a federated credential on that identity with the exact
+`oidc.issuer_url` used by the cluster, subject
+`system:serviceaccount:ingress:azure-key-vault` and audience
+`api://AzureADTokenExchange`. Grant the identity Key Vault Secrets User
+access scoped to the required secret where possible. Restrict who can
+create workloads and ExternalSecrets in the ingress namespace.
+
+Vagrant passes the identifiers to named shell provisioners on the running
+`k8s-master` VM. They use the guest's admin kubeconfig and install Helm
+there if missing. The rest of `make build` still uses host Helm and kubectl.
+
+```shell
+make external-secrets
+kubectl -n ingress get secretstore azure-key-vault
+```
+
+This installs External Secrets Operator and creates a namespaced SecretStore.
+Rerun the target to apply changes. A Ready store does not verify access to
+a specific certificate. Certificate sync and the HTTPS listener are separate steps.
 
 If you already have a cluster built and shut it down to power down your lab for instance...run 
 

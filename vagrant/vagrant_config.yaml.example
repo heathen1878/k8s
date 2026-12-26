@@ -9,4 +9,9 @@ nodes:
     ip: ip_address
     role: worker
 oidc:
-  issuer_url: "storage_account_web_endpoint/"
+  issuer_url: "https://storage_account_web_endpoint"
+azure:
+  tenant_id: "your-tenant-guid"
+  external_secrets:
+    client_id: "your-managed-identity-client-guid"
+    vault_name: "your-vault-name"

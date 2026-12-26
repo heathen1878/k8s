@@ -24,14 +24,7 @@ build: ## Build Kubernetes cluster
 	@echo "Kubernetes nodes"
 	@kubectl get nodes -o wide
 	@sleep 20
-	@echo "Installing mutating Admission Webhook for Federated Identity"
-	@read -p "Paste or type your Azure Tenant GUID: " TENANT_ID; \
-		helm repo add azure-workload-identity https://azure.github.io/azure-workload-identity/charts; \
-		helm repo update  > /dev/null 2>&1; \
-		helm upgrade --install azwi-webhook azure-workload-identity/workload-identity-webhook \
-		--namespace azwi \
-		--create-namespace \
-		--set azureTenantID=$$TENANT_ID
+	@vagrant provision k8s-master --provision-with workload-identity
 	@echo "Installing and configuring Kube VIP..."
 	@kubectl apply -f https://kube-vip.io/manifests/rbac.yaml
 	@kubectl apply -f manifests/kubevip-config.yml
@@ -49,6 +42,9 @@ build: ## Build Kubernetes cluster
 	@kubectl apply -f manifests/hubble.yml
 	@echo "Hubble Ingress"
 	@kubectl get ingress -A
+
+external-secrets: ## Install External Secrets and configure Azure Key Vault
+	@vagrant provision k8s-master --provision-with external-secrets
 
 rebuild: ## Rebuild entire cluster
 	@echo "🔁 Destroying and rebuilding Kubernetes cluster..."
@@ -74,4 +70,4 @@ clean: ## Clean up everything
 	rm -f $(KUBECONFIG_FILE)
 	rm -f $(JOIN_SCRIPT_PATH)
 
-.PHONY: help build rebuild ssh-master ssh-worker1 ssh-worker2 clean
+.PHONY: help build external-secrets rebuild ssh-master ssh-worker1 ssh-worker2 clean

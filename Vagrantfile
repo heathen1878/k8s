@@ -53,6 +53,14 @@ Vagrant.configure("2") do |config|
                     "STATIC_IP" => ip,
                     "OIDC_ISSUER_URL" => config_data['oidc']['issuer_url']
                 }
+                azure_env = { "AZURE_TENANT_ID" => config_data.dig('azure', 'tenant_id').to_s }
+                node.vm.provision "workload-identity", type: "shell", run: "never",
+                    path: "scripts/azure.sh", args: ["workload-identity"], env: azure_env
+                node.vm.provision "external-secrets", type: "shell", run: "never",
+                    path: "scripts/azure.sh", args: ["external-secrets"], env: azure_env.merge(
+                        "AZURE_CLIENT_ID" => config_data.dig('azure', 'external_secrets', 'client_id').to_s,
+                        "AZURE_VAULT_NAME" => config_data.dig('azure', 'external_secrets', 'vault_name').to_s
+                    )
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {
                     "STATIC_IP" => ip
