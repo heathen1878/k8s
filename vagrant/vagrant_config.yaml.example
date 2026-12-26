@@ -17,3 +17,4 @@ azure:
     vault_name: "your-vault-name"
 tls_certificates:
   - wildcard-example-com
+hubble_listener: wildcard-example-com

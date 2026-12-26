@@ -49,6 +49,9 @@ external-secrets: ## Install External Secrets and configure Azure Key Vault
 gateway-tls: ## Sync Key Vault certificates into ingress TLS Secrets
 	@vagrant provision k8s-master --provision-with gateway-tls
 
+gateway: ## Enable Cilium Gateway API and deploy shared HTTP/HTTPS listeners
+	@vagrant provision k8s-master --provision-with gateway
+
 rebuild: ## Rebuild entire cluster
 	@echo "🔁 Destroying and rebuilding Kubernetes cluster..."
 	@make clean
@@ -73,4 +76,4 @@ clean: ## Clean up everything
 	rm -f $(KUBECONFIG_FILE)
 	rm -f $(JOIN_SCRIPT_PATH)
 
-.PHONY: help build external-secrets gateway-tls rebuild ssh-master ssh-worker1 ssh-worker2 clean
+.PHONY: help build external-secrets gateway-tls gateway rebuild ssh-master ssh-worker1 ssh-worker2 clean

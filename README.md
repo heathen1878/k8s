@@ -75,6 +75,61 @@ the chain and key from a base64 PFX or a PEM bundle with a PKCS#8 key.
 The target waits for sync without printing secret values. It does not change
 listeners. Removing a name from YAML leaves existing resources in place.
 
+### Deploy the shared Cilium Gateway
+
+After `make gateway-tls`, run the following during a maintenance window.
+Enabling kube-proxy replacement on an existing cluster can reset active
+connections. The target leaves kube-proxy and NGINX installed.
+
+```shell
+make gateway
+kubectl -n ingress describe gateway shared-gateway
+```
+
+The master checks for one distinct wildcard DNS SAN per certificate, installs
+the Gateway API v1.6.3 standard CRDs for Cilium 1.20 and enables Gateway API
+using the installed Cilium chart version and existing Helm values. Confirm
+compatibility first if you use a different Cilium release.
+
+The Gateway listens on HTTP port 80 and terminates HTTPS on port 443 for
+each wildcard. The target waits for listener readiness and a LoadBalancer
+address from kube-vip. Port 80 accepts routes only from `ingress`. A shared
+HTTPRoute redirects requests for the configured wildcard domains to HTTPS
+with a 301, preserving the hostname, path and query string.
+
+The Hubble HTTPRoute sends HTTPS requests for `hubble.<wildcard-domain>`
+to `kube-system/hubble-ui` on port 80. Set `hubble_listener` in the local
+YAML to the desired certificate name. It defaults to the first entry in
+`tls_certificates`. Keep access to Hubble restricted to trusted clients.
+TLS does not add login protection. NGINX and DNS are unchanged.
+
+Test before updating DNS by substituting the hostname printed by the target.
+
+```shell
+ip=$(kubectl -n ingress get gateway shared-gateway -o jsonpath='{.status.addresses[0].value}')
+host=hubble.example.com
+curl -I --resolve "$host:80:$ip" "http://$host/"
+curl -I --resolve "$host:443:$ip" "https://$host/"
+kubectl get httproutes -A
+```
+
+### Add an application
+
+HTTPS listeners accept HTTPRoutes from namespaces labelled
+`gateway-access=true`. The target labels `ingress`, `kube-system` and, if
+present, `netpollearning1`. Only grant access to trusted namespaces since
+they can claim hostnames on any shared HTTPS listener.
+
+```shell
+kubectl label namespace grafana gateway-access=true --overwrite
+```
+
+Use `manifests/hubble/httproute.yml.tpl` as a model. Put the HTTPRoute in
+the application's namespace, select the certificate name as `sectionName`
+and set the hostname and backend Service name and port. Keep the parent
+`shared-gateway` in `ingress`. Apply the rendered route and point its DNS
+record (or a wildcard record) at the Gateway IP.
+
 ### Restarting the lab
 
 If you already have a cluster built and shut it down to power down your lab for instance...run 

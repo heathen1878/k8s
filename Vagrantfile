@@ -63,6 +63,9 @@ Vagrant.configure("2") do |config|
                     )
                 node.vm.provision "gateway-tls", type: "shell", run: "never",
                     path: "scripts/gateway-tls.sh", args: Array(config_data['tls_certificates'])
+                node.vm.provision "gateway", type: "shell", run: "never",
+                    path: "scripts/gateway.sh", args: Array(config_data['tls_certificates']),
+                    env: { "API_HOST" => ip, "HUBBLE_LISTENER" => config_data['hubble_listener'].to_s }
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {
                     "STATIC_IP" => ip
