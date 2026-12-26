@@ -6,8 +6,8 @@ Vagrant.configure("2") do |config|
 
     config.vm.box = "ubuntu/jammy64"
 
-    bridge_iface = ENV["BRIDGE_IFACE"]
-    raise "❌ BRIDGE_IFACE is not set. Use: BRIDGE_IFACE=wlp4s0 make up" unless bridge_iface && !bridge_iface.empty?
+    bridge_iface = ENV["BRIDGE_IFACE"].to_s.strip
+    bridge_iface = "enp1s0f1" if bridge_iface.empty?
 
     config_data['nodes'].each do |name, details|
         ip = details['ip']

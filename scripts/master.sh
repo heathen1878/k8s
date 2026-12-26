@@ -118,13 +118,17 @@ echo "✅ Kubernetes ${K8S_VERSION} setup complete."
 JOIN_FILE="/vagrant/shared/join.sh"
 
 # 8. Initialize Kubernetes master node
-
-
 echo "Copy Service Account RSA Keys"
 mkdir -p /etc/kubernetes/pki
 cp /vagrant/manifests/sa.* /etc/kubernetes/pki/
 echo "🚀 Initializing Kubernetes master node...🔐 Using Federated Identity"
-kubeadm init --config="/vagrant/manifests/kubeadm-config.yml"
+apt-get install -y gettext-base
+
+envsubst '${OIDC_ISSUER_URL}' \
+  < /vagrant/manifests/kubeadm-config.yml \
+  > /tmp/kubeadm-config.yml
+
+kubeadm init --config="/tmp/kubeadm-config.yml"
 
 # 9. Set up kubeconfig for root user
 echo "🔐 Setting up kubeconfig for vagrant user..."

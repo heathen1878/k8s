@@ -79,7 +79,7 @@ openssl rsa -in sa.key -pubout -out sa.pub
 
 ```yaml
 oidc:
-  issuer_url: "https://storageaccount.z33.web.core.windows.net/"
+  issuer_url: "https://storageaccount.z33.web.core.windows.net"
 ```
 
 - Generate the discovery document

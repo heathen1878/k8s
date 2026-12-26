@@ -2,7 +2,7 @@
 KUBECONFIG_FILE=~/.kube/config
 VAGRANT_CONFIG_DIR=shared
 JOIN_SCRIPT_PATH=$(VAGRANT_CONFIG_DIR)/join.sh
-BRIDGE_IFACE ?= enp1s0f0
+BRIDGE_IFACE ?= enp1s0f1
 export BRIDGE_IFACE
 
 # Show help with descriptions
