@@ -51,7 +51,7 @@ Vagrant.configure("2") do |config|
                 node.vm.synced_folder "manifests", "/vagrant/manifests", type: "virtualbox"
                 node.vm.provision "shell", path: "scripts/master.sh", env: {
                     "STATIC_IP" => ip,
-                    "OIDC_ISSUER_URL" => settings['oidc']['issuer_url']
+                    "OIDC_ISSUER_URL" => config_data['oidc']['issuer_url']
                 }
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {

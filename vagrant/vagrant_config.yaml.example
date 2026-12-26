@@ -9,5 +9,4 @@ nodes:
     ip: ip_address
     role: worker
 oidc:
-  issuer_url: "storage_account_web_ndpoint/"
-  jwks_uri: "storage_account_web_endpoint/oidc/openid/v1/jwks"
+  issuer_url: "storage_account_web_endpoint/"
