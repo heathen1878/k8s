@@ -16,7 +16,7 @@ apiServer:
     - name: service-account-key-file
       value: "/etc/kubernetes/pki/sa.pub"
     - name: service-account-jwks-uri
-      value: "${OIDC_JWKS_URI}/oidc/openid/v1/jwks"
+      value: "${OIDC_ISSUER_URL}/oidc/openid/v1/jwks"
 controllerManager:
   extraArgs:
     - name: service-account-private-key-file
