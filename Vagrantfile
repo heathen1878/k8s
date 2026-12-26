@@ -66,6 +66,11 @@ Vagrant.configure("2") do |config|
                 node.vm.provision "gateway", type: "shell", run: "never",
                     path: "scripts/gateway.sh", args: Array(config_data['tls_certificates']),
                     env: { "API_HOST" => ip, "HUBBLE_LISTENER" => config_data['hubble_listener'].to_s }
+                node.vm.provision "argocd", type: "shell", run: "never",
+                    path: "scripts/argocd.sh", env: {
+                        "ARGOCD_LISTENER" => (config_data['argocd_listener'] ||
+                            config_data['hubble_listener'] || Array(config_data['tls_certificates']).first).to_s
+                    }
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {
                     "STATIC_IP" => ip

@@ -18,3 +18,5 @@ azure:
 tls_certificates:
   - wildcard-example-com
 hubble_listener: wildcard-example-com
+# Optional. Defaults to the Hubble listener.
+# argocd_listener: wildcard-example-com

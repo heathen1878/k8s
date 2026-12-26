@@ -130,6 +130,33 @@ and set the hostname and backend Service name and port. Keep the parent
 `shared-gateway` in `ingress`. Apply the rendered route and point its DNS
 record (or a wildcard record) at the Gateway IP.
 
+### Bootstrap Argo CD
+
+Run `make argocd` separately after the Gateway is ready. The target uses
+the Hubble wildcard listener by default. To use another one, set
+`argocd_listener` to its certificate name in the local Vagrant YAML.
+Ensure the printed hostname resolves to the Gateway address through your
+internal DNS. Restrict access to trusted clients. The Gateway terminates TLS
+and forwards HTTP to the Argo CD ClusterIP Service.
+
+```shell
+make argocd
+kubectl -n argocd get pods,httproutes
+argocd admin initial-password -n argocd
+```
+
+The last command requires the Argo CD CLI. Alternatively, retrieve the
+initial password in a private Bash terminal with
+`kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo`.
+Sign in as `admin` at the HTTPS URL printed by the target, change the password
+under User Info, then delete the initial password with
+`kubectl -n argocd delete secret argocd-initial-admin-secret`.
+Use `--grpc-web` with the Argo CD CLI through this HTTPRoute.
+
+The installation does not connect a Git repository or sync applications.
+Before enabling sync, choose a repository, branch and application directory.
+Use read-only credentials for a private repository and keep them out of Git.
+
 ### Restarting the lab
 
 If you already have a cluster built and shut it down to power down your lab for instance...run 
