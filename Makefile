@@ -29,19 +29,9 @@ build: ## Build Kubernetes cluster
 	@kubectl apply -f https://kube-vip.io/manifests/rbac.yaml
 	@kubectl apply -f manifests/kubevip-config.yml
 	@kubectl apply -f https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/main/manifest/kube-vip-cloud-controller.yaml
-	@echo "Installing NGINX as an Ingress Controller using Helm"
-	@helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
-	@helm repo update  > /dev/null 2>&1
-	@helm upgrade --install nginx ingress-nginx \
-		--repo https://kubernetes.github.io/ingress-nginx \
-		--namespace ingress \
-		--create-namespace \
-		-f helm/nginx/values.yaml > /dev/null 2>&1
-	@echo "NGINX deployed..."
-	@echo "Deploy Hubble Ingress"
-	@kubectl apply -f manifests/hubble.yml
-	@echo "Hubble Ingress"
-	@kubectl get ingress -A
+	@vagrant provision k8s-master --provision-with external-secrets
+	@vagrant provision k8s-master --provision-with gateway-tls
+	@vagrant provision k8s-master --provision-with gateway
 
 external-secrets: ## Install External Secrets and configure Azure Key Vault
 	@vagrant provision k8s-master --provision-with external-secrets

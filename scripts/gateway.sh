@@ -17,6 +17,9 @@ metadata:
   namespace: ingress
 spec:
   gatewayClassName: cilium
+  infrastructure:
+    annotations:
+      kube-vip.io/loadbalancerIPs: "192.168.178.200"
   listeners:
     - name: http
       protocol: HTTP
