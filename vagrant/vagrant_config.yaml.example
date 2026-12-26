@@ -20,3 +20,10 @@ tls_certificates:
 hubble_listener: wildcard-example-com
 # Optional. Defaults to the Hubble listener.
 # argocd_listener: wildcard-example-com
+argocd:
+  github:
+    repository: "https://github.com/<username>/<repo>.git"
+    branch: "master"
+    app_id: "123456"
+    installation_id: "123456789"
+    private_key_secret: "argocd-github-app-private-key"

@@ -53,6 +53,7 @@ spec:
     - namespaces:
         - external-secrets
         - ingress
+        - argocd
   provider:
     azurekv:
       authType: WorkloadIdentity

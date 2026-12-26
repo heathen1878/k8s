@@ -45,6 +45,9 @@ gateway: ## Enable Cilium Gateway API and deploy shared HTTP/HTTPS listeners
 argocd: ## Install or upgrade Argo CD behind the shared Gateway
 	@vagrant provision k8s-master --provision-with argocd
 
+argocd-repository: ## Register the GitOps repository through External Secrets
+	@vagrant provision k8s-master --provision-with argocd-repository
+
 rebuild: ## Rebuild entire cluster
 	@echo "🔁 Destroying and rebuilding Kubernetes cluster..."
 	@make clean
@@ -69,4 +72,4 @@ clean: ## Clean up everything
 	rm -f $(KUBECONFIG_FILE)
 	rm -f $(JOIN_SCRIPT_PATH)
 
-.PHONY: help build external-secrets gateway-tls gateway argocd rebuild ssh-master ssh-worker1 ssh-worker2 clean
+.PHONY: help build external-secrets gateway-tls gateway argocd argocd-repository rebuild ssh-master ssh-worker1 ssh-worker2 clean

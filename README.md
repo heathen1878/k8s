@@ -46,8 +46,8 @@ kubectl get clustersecretstore azure-key-vault
 ```
 
 This installs External Secrets Operator and creates a ClusterSecretStore.
-Only `external-secrets` and `ingress` can use it. Restrict who can create
-ExternalSecrets in either namespace since they can request any secret
+Only `external-secrets`, `ingress` and `argocd` can use it. Restrict who can
+create ExternalSecrets in these namespaces since they can request any secret
 readable by the identity. Use `kind: ClusterSecretStore` in `secretStoreRef`.
 Rerun the target to apply changes. A Ready store does not verify access to
 a specific certificate. Certificate sync and the HTTPS listener are separate steps.
@@ -153,9 +153,25 @@ under User Info, then delete the initial password with
 `kubectl -n argocd delete secret argocd-initial-admin-secret`.
 Use `--grpc-web` with the Argo CD CLI through this HTTPRoute.
 
-The installation does not connect a Git repository or sync applications.
-Before enabling sync, choose a repository, branch and application directory.
-Use read-only credentials for a private repository and keep them out of Git.
+### Connect the GitOps repository
+
+Install the GitHub App on the intended repository with read-only Contents
+permission. Store the raw multiline PEM in Key Vault as a secret. Set
+`argocd.github` in your local Vagrant YAML following the example. Supply the
+HTTPS clone URL ending in `.git`, numeric App ID and installation ID, and
+the Key Vault secret name. Keep the private key out of both YAML files.
+
+```shell
+make external-secrets  # once to apply the updated namespace allowlist
+make argocd-repository
+kubectl -n argocd get externalsecret gitops-repository
+```
+
+The operator refreshes the repository Secret hourly. Check **Settings →
+Repositories** in Argo CD for a **Successful** connection. ExternalSecret
+readiness only confirms the Kubernetes Secret sync. The registration applies
+to the repository as a whole. The branch is for future Application or
+ApplicationSet configuration. This step does not deploy applications.
 
 ### Restarting the lab
 

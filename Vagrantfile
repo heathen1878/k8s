@@ -71,6 +71,14 @@ Vagrant.configure("2") do |config|
                         "ARGOCD_LISTENER" => (config_data['argocd_listener'] ||
                             config_data['hubble_listener'] || Array(config_data['tls_certificates']).first).to_s
                     }
+                github = config_data.dig('argocd', 'github') || {}
+                node.vm.provision "argocd-repository", type: "shell", run: "never",
+                    path: "scripts/argocd-repository.sh", env: {
+                        "GITOPS_REPOSITORY" => github['repository'].to_s,
+                        "GITHUB_APP_ID" => github['app_id'].to_s,
+                        "GITHUB_INSTALLATION_ID" => github['installation_id'].to_s,
+                        "GITHUB_KEY_SECRET" => github['private_key_secret'].to_s
+                    }
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {
                     "STATIC_IP" => ip
