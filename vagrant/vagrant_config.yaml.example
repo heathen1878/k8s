@@ -8,3 +8,22 @@ nodes:
   k8s-worker2:
     ip: ip_address
     role: worker
+oidc:
+  issuer_url: "https://storage_account_web_endpoint"
+azure:
+  tenant_id: "your-tenant-guid"
+  external_secrets:
+    client_id: "your-managed-identity-client-guid"
+    vault_name: "your-vault-name"
+tls_certificates:
+  - wildcard-example-com
+hubble_listener: wildcard-example-com
+# Optional. Defaults to the Hubble listener.
+# argocd_listener: wildcard-example-com
+argocd:
+  github:
+    repository: "https://github.com/<username>/<repo>.git"
+    branch: "master"
+    app_id: "123456"
+    installation_id: "123456789"
+    private_key_secret: "argocd-github-app-private-key"

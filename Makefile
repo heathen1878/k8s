@@ -2,7 +2,7 @@
 KUBECONFIG_FILE=~/.kube/config
 VAGRANT_CONFIG_DIR=shared
 JOIN_SCRIPT_PATH=$(VAGRANT_CONFIG_DIR)/join.sh
-BRIDGE_IFACE ?= enp1s0f0
+BRIDGE_IFACE ?= enp1s0f1
 export BRIDGE_IFACE
 
 # Show help with descriptions
@@ -24,27 +24,29 @@ build: ## Build Kubernetes cluster
 	@echo "Kubernetes nodes"
 	@kubectl get nodes -o wide
 	@sleep 20
-	@echo "Installing mutating Admission Webhook for Federated Identity"
-	@read -p "Paste or type your Azure Tenant GUID: " TENANT_ID; \
-		helm repo add azure-workload-identity https://azure.github.io/azure-workload-identity/charts; \
-		helm repo update  > /dev/null 2>&1; \
-		helm upgrade --install azwi-webhook azure-workload-identity/workload-identity-webhook \
-		--namespace azwi \
-		--create-namespace \
-		--set azureTenantID=$$TENANT_ID
+	@vagrant provision k8s-master --provision-with workload-identity
 	@echo "Installing and configuring Kube VIP..."
 	@kubectl apply -f https://kube-vip.io/manifests/rbac.yaml
 	@kubectl apply -f manifests/kubevip-config.yml
 	@kubectl apply -f https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/main/manifest/kube-vip-cloud-controller.yaml
-	@echo "Installing NGINX as an Ingress Controller using Helm"
-	@helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
-	@helm repo update  > /dev/null 2>&1
-	@helm upgrade --install nginx ingress-nginx \
-		--repo https://kubernetes.github.io/ingress-nginx \
-		--namespace ingress \
-		--create-namespace \
-		-f helm/nginx/values.yaml > /dev/null 2>&1
-	@echo "NGINX deployed..."
+	@vagrant provision k8s-master --provision-with external-secrets
+	@vagrant provision k8s-master --provision-with gateway-tls
+	@vagrant provision k8s-master --provision-with gateway
+
+external-secrets: ## Install External Secrets and configure Azure Key Vault
+	@vagrant provision k8s-master --provision-with external-secrets
+
+gateway-tls: ## Sync Key Vault certificates into ingress TLS Secrets
+	@vagrant provision k8s-master --provision-with gateway-tls
+
+gateway: ## Enable Cilium Gateway API and deploy shared HTTP/HTTPS listeners
+	@vagrant provision k8s-master --provision-with gateway
+
+argocd: ## Install or upgrade Argo CD behind the shared Gateway
+	@vagrant provision k8s-master --provision-with argocd
+
+argocd-repository: ## Register the GitOps repository through External Secrets
+	@vagrant provision k8s-master --provision-with argocd-repository
 
 rebuild: ## Rebuild entire cluster
 	@echo "🔁 Destroying and rebuilding Kubernetes cluster..."
@@ -70,4 +72,4 @@ clean: ## Clean up everything
 	rm -f $(KUBECONFIG_FILE)
 	rm -f $(JOIN_SCRIPT_PATH)
 
-.PHONY: help build rebuild ssh-master ssh-worker1 ssh-worker2 clean
+.PHONY: help build external-secrets gateway-tls gateway argocd argocd-repository rebuild ssh-master ssh-worker1 ssh-worker2 clean
