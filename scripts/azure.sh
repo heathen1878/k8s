@@ -38,32 +38,30 @@ helm upgrade --install external-secrets external-secrets \
   --repo https://charts.external-secrets.io --version 3.0.0 \
   --namespace external-secrets --create-namespace --wait \
   --set installCRDs=true --set rbac.serviceAccountTokenCreate=false \
-  --set serviceAccount.name=external-secrets
+  --set serviceAccount.name=external-secrets \
+  --set-string "serviceAccount.annotations.azure\.workload\.identity/client-id=$client" \
+  --set-string "serviceAccount.annotations.azure\.workload\.identity/tenant-id=$tenant"
 
-kubectl create namespace ingress --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f /vagrant/manifests/external-secrets-rbac.yml
 kubectl apply -f - <<EOF
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: azure-key-vault
-  namespace: ingress
-  annotations:
-    azure.workload.identity/client-id: "$client"
-    azure.workload.identity/tenant-id: "$tenant"
-automountServiceAccountToken: false
----
 apiVersion: external-secrets.io/v1
-kind: SecretStore
+kind: ClusterSecretStore
 metadata:
   name: azure-key-vault
-  namespace: ingress
 spec:
+  conditions:
+    - namespaces:
+        - external-secrets
+        - ingress
   provider:
     azurekv:
       authType: WorkloadIdentity
       vaultUrl: "https://$vault.vault.azure.net"
       serviceAccountRef:
-        name: azure-key-vault
+        name: external-secrets
+        namespace: external-secrets
 EOF
-kubectl -n ingress wait --for=condition=Ready secretstore/azure-key-vault --timeout=120s
+if ! kubectl wait --for=condition=Ready clustersecretstore/azure-key-vault --timeout=120s; then
+  kubectl describe clustersecretstore azure-key-vault
+  exit 1
+fi

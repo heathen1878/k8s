@@ -32,10 +32,9 @@ visible to Vagrant guests and the identifiers will be visible in Kubernetes.
 
 Configure a federated credential on that identity with the exact
 `oidc.issuer_url` used by the cluster, subject
-`system:serviceaccount:ingress:azure-key-vault` and audience
-`api://AzureADTokenExchange`. Grant the identity Key Vault Secrets User
-access scoped to the required secret where possible. Restrict who can
-create workloads and ExternalSecrets in the ingress namespace.
+`system:serviceaccount:external-secrets:external-secrets` and audience
+`api://AzureADTokenExchange`. For TLS, the identity needs read access to
+the certificate's backing secret and the private key must be exportable.
 
 Vagrant passes the identifiers to named shell provisioners on the running
 `k8s-master` VM. They use the guest's admin kubeconfig and install Helm
@@ -43,12 +42,22 @@ there if missing. The rest of `make build` still uses host Helm and kubectl.
 
 ```shell
 make external-secrets
-kubectl -n ingress get secretstore azure-key-vault
+kubectl get clustersecretstore azure-key-vault
 ```
 
-This installs External Secrets Operator and creates a namespaced SecretStore.
+This installs External Secrets Operator and creates a ClusterSecretStore.
+Only `external-secrets` and `ingress` can use it. Restrict who can create
+ExternalSecrets in either namespace since they can request any secret
+readable by the identity. Use `kind: ClusterSecretStore` in `secretStoreRef`.
 Rerun the target to apply changes. A Ready store does not verify access to
 a specific certificate. Certificate sync and the HTTPS listener are separate steps.
+
+After upgrading from the old ingress SecretStore, verify the cluster store is
+Ready and migrate any consumers before removing the unused bootstrap resources.
+
+```shell
+kubectl -n ingress delete secretstore/azure-key-vault rolebinding/external-secrets-token role/external-secrets-token serviceaccount/azure-key-vault --ignore-not-found
+```
 
 If you already have a cluster built and shut it down to power down your lab for instance...run 
 
