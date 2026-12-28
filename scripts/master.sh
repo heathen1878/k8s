@@ -128,6 +128,10 @@ envsubst '${OIDC_ISSUER_URL}' \
   < /vagrant/manifests/kubeadm-config.yml \
   > /tmp/kubeadm-config.yml
 
+cat <<EOF > /etc/default/kubelet
+KUBELET_EXTRA_ARGS="--node-ip=${STATIC_IP}"
+EOF
+
 kubeadm init --config="/tmp/kubeadm-config.yml"
 
 # 9. Set up kubeconfig for root user

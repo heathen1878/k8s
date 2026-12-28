@@ -58,13 +58,25 @@ ssh-master: ## SSH into master node
 	@echo "🔑 SSH into master node..."
 	vagrant ssh k8s-master
 
-ssh-worker1: ## SSH into worker node 1
+ssh-workerfe1: ## SSH into workers
 	@echo "🔑 SSH into worker node..."
-	vagrant ssh k8s-worker1
+	vagrant ssh k8s-workerfe1
 
-ssh-worker2: ## SSH into worker node 2
+ssh-workerfe2: ## SSH into workers
 	@echo "🔑 SSH into worker node..."
-	vagrant ssh k8s-worker2
+	vagrant ssh k8s-workerfe2
+
+ssh-workerbe1: ## SSH into workers
+	@echo "🔑 SSH into worker node..."
+	vagrant ssh k8s-workerbe1
+
+ssh-workerbe2: ## SSH into workers
+	@echo "🔑 SSH into worker node..."
+	vagrant ssh k8s-workerbe2
+
+ssh-workergp1: ## SSH into workers
+	@echo "🔑 SSH into worker node..."
+	vagrant ssh k8s-workergp1
 	
 clean: ## Clean up everything
 	@echo "🧹 Cleaning up..."
@@ -72,4 +84,4 @@ clean: ## Clean up everything
 	rm -f $(KUBECONFIG_FILE)
 	rm -f $(JOIN_SCRIPT_PATH)
 
-.PHONY: help build external-secrets gateway-tls gateway argocd argocd-repository rebuild ssh-master ssh-worker1 ssh-worker2 clean
+.PHONY: help build external-secrets gateway-tls gateway argocd argocd-repository rebuild ssh-master ssh-workerfe1 ssh-workerfe2 ssh-workerbe1 ssh-workerbe2 ssh-workergp1 clean

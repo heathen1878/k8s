@@ -130,7 +130,7 @@ JOIN_FILE="/vagrant/shared/join.sh"
 
 echo "🔍 Waiting for join command from master..."
 
-# Wait up to 60 seconds for the join script to appear
+# Wait up to 120 seconds for the join script to appear
 for i in {1..60}; do
   if [ -f "$JOIN_FILE" ]; then
     echo "🔗 Found join script — joining the cluster..."
