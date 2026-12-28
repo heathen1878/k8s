@@ -15,6 +15,7 @@ Vagrant.configure("2") do |config|
         role = details['role']
         raise "❌ Role for #{name} is not set. Please check vagrant_config.yaml" unless role && !role.empty?
         raise "❌ Role #{role} is not supported. Please check vagrant_config.yaml" unless ['master', 'worker'].include?(role)
+        workload = details['workload'] || 'general-purpose'
 
         config.vm.define name do |node|
             node.vm.hostname = name
@@ -25,7 +26,7 @@ Vagrant.configure("2") do |config|
 
             node.vm.provider "virtualbox" do |vb|
                 vb.name = name
-                vb.memory = details['memory'] || 2048
+                vb.memory = details['memory'] || 4096
                 vb.cpus = details['cpus'] || 2
                 vb.customize ["modifyvm", :id, "--nicpromisc2", "allow-all"]
                 vb.customize ["modifyvm", :id, "--uartmode1", "disconnected"]
@@ -39,11 +40,8 @@ Vagrant.configure("2") do |config|
                 vb.customize ["modifyvm", :id, "--mouse", "none"]                # No mouse emulation
                 vb.customize ["modifyvm", :id, "--keyboard", "ps2"]              # Use basic keyboard
                 vb.customize ["modifyvm", :id, "--accelerate3d", "off"]          # No 3D acceleration
-                #vb.customize ["modifyvm", :id, "--accelerate2dvideo", "off"]     # No 2D acceleration
                 vb.customize ["modifyvm", :id, "--vram", "16"]                   # Minimal video RAM
                 vb.customize ["modifyvm", :id, "--uartmode1", "disconnected"]    # Disable serial port
-                #vb.customize ["storagectl", :id, "--name", "IDE Controller", "--remove"]
-                #vb.customize ["storageattach", :id, "--storagectl", "IDE Controller", "--port", "1", "--device", "0", "--type", "dvddrive", "--medium", "none"]
             end
 
             node.vm.synced_folder "shared", "/vagrant/shared", type: "virtualbox"
@@ -81,7 +79,8 @@ Vagrant.configure("2") do |config|
                     }
             elsif role == "worker"
                 node.vm.provision "shell", path: "scripts/worker.sh", env: {
-                    "STATIC_IP" => ip
+                    "STATIC_IP" => ip,
+                    "WORKLOAD" => workload
                 }
             end
         end

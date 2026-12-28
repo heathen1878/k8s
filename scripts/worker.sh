@@ -3,6 +3,7 @@ set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 STATIC_IP="${STATIC_IP:-192.168.178.150}"
+WORKLOAD="${WORKLOAD:-general-purpose}"
 JOIN_SCRIPT="/vagrant/shared/join.sh"
 
 # Detect current default interface
@@ -109,7 +110,21 @@ sysctl --system
 
 echo "✅ Kubernetes ${K8S_VERSION} setup complete."
 
-# 8. Join the cluster
+# 8. 🏷️ Configuring node workload: ${WORKLOAD}"
+KUBELET_ARGS="--node-ip=${STATIC_IP} --node-labels=workload=${WORKLOAD}"
+
+if [[ "$WORKLOAD" != "general-purpose" ]]; then
+    echo "🔒 Applying dedicated workload taint"
+    KUBELET_ARGS+=" --register-with-taints=workload=${WORKLOAD}:NoSchedule"
+fi
+
+cat <<EOF > /etc/default/kubelet
+KUBELET_EXTRA_ARGS="${KUBELET_ARGS}"
+EOF
+
+echo "✅ Kubelet arguments configured: ${KUBELET_ARGS}"
+
+# 9. Join the cluster
 # Variables
 JOIN_FILE="/vagrant/shared/join.sh"
 
@@ -128,18 +143,3 @@ done
 
 echo "❌ Timed out waiting for join script at $JOIN_FILE"
 exit 1
-
-# echo "🔍 Waiting for join script from master..."
-# for i in {1..30}; do
-#   if [[ -f "$JOIN_SCRIPT" ]]; then
-#     echo "🔗 Found join script, joining cluster..."
-#     bash "$JOIN_SCRIPT"
-#     exit 0
-#   fi
-#   sleep 2
-# done
-
-# echo "❌ Failed to join: join.sh not found after 60s"
-# exit 1
-
-

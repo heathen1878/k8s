@@ -2,7 +2,22 @@
 
 ## Overview
 
+This repo contains the code to build out a Kubernetes Cluster using Virtual Box and Vagrant. 
+
 ## Usage
+
+### Configuration
+
+Copy `vagrant/vagrant_config.yaml.example` to `vagrant/vagrant_config.yaml` if you don't already have one. Then set the following: 
+
+- node ip
+- oidc issuer url - this is the storage account detailed in version 1.1.0
+- azure tenant id
+- azure external secrets client id - this is the managed identity detailed in version 1.2.0
+- azure external secrets vault name - this is the key vault detailed in version 1.2.0
+- tls certificates - this is detailed in version 1.2.0
+- hubble url - used to access the hubble ui for networking and security observability
+- 
 
 ```shell
 make help
@@ -12,11 +27,8 @@ make help
 
 To create the Kubernetes Cluster run...
 
-Generate a service account key for Azure AD Workload Identity - see v1.1.0.
-Copy
-`vagrant/vagrant_config.yaml.example` to `vagrant/vagrant_config.yaml` if you
-don't already have one. Set the node addresses, OIDC issuer and
-`azure.tenant_id` before building. The local YAML is ignored by Git.
+Generate a service account key for Azure AD Workload Identity - see v1.1.0
+
 
 ```shell
 make build

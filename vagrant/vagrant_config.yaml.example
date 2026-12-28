@@ -2,12 +2,28 @@ nodes:
   k8s-master:
     ip: ip_address
     role: master
-  k8s-worker1:
+    cpus: optional
+    memory: optional
+  k8s-workerfe1:
     ip: ip_address
     role: worker
-  k8s-worker2:
+    workload: frontends
+  k8s-workerfe2:
     ip: ip_address
     role: worker
+    workload: frontends
+  k8s-workerbe1:
+    ip: ip_address
+    role: worker
+    workload: backends
+  k8s-workerbe2:
+    ip: ip_address
+    role: worker
+    workload: backends
+  k8s-workergp1:
+    ip: ip_address
+    role: worker
+    workload: general-purpose
 oidc:
   issuer_url: "https://storage_account_web_endpoint"
 azure:
@@ -18,8 +34,7 @@ azure:
 tls_certificates:
   - wildcard-example-com
 hubble_listener: wildcard-example-com
-# Optional. Defaults to the Hubble listener.
-# argocd_listener: wildcard-example-com
+argocd_listener: wildcard-example-com
 argocd:
   github:
     repository: "https://github.com/<username>/<repo>.git"

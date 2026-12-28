@@ -30,11 +30,8 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
              - matchExpressions:
-               - key: kubernetes.io/hostname
-                 operator: In
-                 values:
-                  - k8s-worker1
-                  - k8s-worker2
+               - key: workload
+                 operator: Exists
       containers:
        - name: kube-vip
          args:
@@ -55,7 +52,7 @@ spec:
       hostNetwork: true
       serviceAccountName: kube-vip
       tolerations:
-        - effect: NoSchedule
+        - key: workload
           operator: Exists
-        - effect: NoExecute
-          operator: Exists
+          effect: NoSchedule
+
