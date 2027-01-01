@@ -1,0 +1,20 @@
+fullnameOverride: argocd
+configs:
+  params:
+    # Cilium terminates HTTPS at the shared Gateway.
+    server.insecure: "true"
+server:
+  service:
+    type: ClusterIP
+  httproute:
+    enabled: true
+    labels:
+      route-owner: argocd-server
+    parentRefs:
+      - name: shared-gateway
+        namespace: ingress
+        sectionName: "${ARGOCD_LISTENER}"
+    hostnames:
+      - "${ARGOCD_HOST}"
+global:
+  domain: "${ARGOCD_HOST}"

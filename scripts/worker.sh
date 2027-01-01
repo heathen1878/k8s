@@ -2,7 +2,8 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
-STATIC_IP="${STATIC_IP:-192.168.188.20}"
+STATIC_IP="${STATIC_IP:-192.168.178.150}"
+WORKLOAD="${WORKLOAD:-general-purpose}"
 JOIN_SCRIPT="/vagrant/shared/join.sh"
 
 # Detect current default interface
@@ -25,7 +26,7 @@ network:
         addresses: [8.8.8.8]
       routes:
         - to: default
-          via: 192.168.188.1
+          via: 192.168.178.1
 EOF
 
 # Set permissions for netplan config
@@ -44,7 +45,7 @@ hostnamectl set-hostname "$(hostname)"
 echo "127.0.0.1 $(hostname)" >> /etc/hosts
 
 # Variables
-K8S_VERSION="v1.30"  # Change to v1.29, v1.28 etc. as needed
+K8S_VERSION="v1.37"  # Change to v1.29, v1.28 etc. as needed
 K8S_KEYRING=/etc/apt/keyrings/kubernetes-apt-keyring.gpg
 PAUSE_IMAGE="registry.k8s.io/pause:3.9"
 CONTAINERD_CONFIG=/etc/containerd/config.toml
@@ -109,13 +110,27 @@ sysctl --system
 
 echo "✅ Kubernetes ${K8S_VERSION} setup complete."
 
-# 8. Join the cluster
+# 8. 🏷️ Configuring node workload: ${WORKLOAD}"
+KUBELET_ARGS="--node-ip=${STATIC_IP} --node-labels=workload=${WORKLOAD}"
+
+if [[ "$WORKLOAD" != "general-purpose" ]]; then
+    echo "🔒 Applying dedicated workload taint"
+    KUBELET_ARGS+=" --register-with-taints=workload=${WORKLOAD}:NoSchedule"
+fi
+
+cat <<EOF > /etc/default/kubelet
+KUBELET_EXTRA_ARGS="${KUBELET_ARGS}"
+EOF
+
+echo "✅ Kubelet arguments configured: ${KUBELET_ARGS}"
+
+# 9. Join the cluster
 # Variables
 JOIN_FILE="/vagrant/shared/join.sh"
 
 echo "🔍 Waiting for join command from master..."
 
-# Wait up to 60 seconds for the join script to appear
+# Wait up to 120 seconds for the join script to appear
 for i in {1..60}; do
   if [ -f "$JOIN_FILE" ]; then
     echo "🔗 Found join script — joining the cluster..."
@@ -128,18 +143,3 @@ done
 
 echo "❌ Timed out waiting for join script at $JOIN_FILE"
 exit 1
-
-# echo "🔍 Waiting for join script from master..."
-# for i in {1..30}; do
-#   if [[ -f "$JOIN_SCRIPT" ]]; then
-#     echo "🔗 Found join script, joining cluster..."
-#     bash "$JOIN_SCRIPT"
-#     exit 0
-#   fi
-#   sleep 2
-# done
-
-# echo "❌ Failed to join: join.sh not found after 60s"
-# exit 1
-
-
